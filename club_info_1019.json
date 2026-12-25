@@ -1,0 +1,416 @@
+[
+  {
+    "club": "São Paulo",
+    "coach": "Rafael Guanaes (a partir de jan/2027)",
+    "source": "https://ge.globo.com/futebol/times/sao-paulo/noticia/2026/12/16/rafael-guanaes-assina-contrato-com-o-sao-paulo.ghtml",
+    "observed": "24/12/2026",
+    "staff": [
+      [
+        "Executivo de futebol para 2027",
+        "Cícero de Souza"
+      ]
+    ],
+    "stadium": "MorumBIS",
+    "staff_source": "https://www.uol.com.br/esporte/futebol/ultimas-noticias/2026/12/24/guanaes-cicero-souza-sao-paulo-reformulacao.ghtm"
+  },
+  {
+    "club": "Palmeiras",
+    "coach": "Abel Ferreira",
+    "source": "https://palmeiras.com.br/comissao-tecnica/tecnico/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Corinthians",
+    "coach": "Clarence Seedorf",
+    "source": "https://ge.globo.com/futebol/times/corinthians/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Vasco",
+    "coach": "Pedro Emanuel",
+    "source": "https://ge.globo.com/futebol/times/vasco/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Cruzeiro",
+    "coach": "Artur Jorge",
+    "source": "https://ge.globo.com/futebol/times/cruzeiro/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Fluminense",
+    "coach": "Marcão",
+    "source": "https://www.fluminense.com.br/noticia/fluminense-confirma-marcao-como-tecnico-para-2027",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Bahia",
+    "coach": "Rogério Ceni",
+    "source": "https://ge.globo.com/ba/futebol/times/bahia/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Atlético-MG",
+    "coach": "Eduardo Domínguez",
+    "source": "https://ge.globo.com/futebol/times/atletico-mg/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Santos",
+    "coach": "Cuca",
+    "source": "https://ge.globo.com/sp/santos-e-regiao/futebol/times/santos/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Grêmio",
+    "coach": "Renato Portaluppi",
+    "source": "https://ge.globo.com/rs/futebol/times/gremio/noticia/2026/12/23/gremio-inicia-treinos-para-o-gauchao-com-lateral-alvo-do-flamengo-veja-a-lista.ghtml",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Athletico-PR",
+    "coach": "Odair Hellmann",
+    "source": "https://ge.globo.com/pr/futebol/times/athletico-pr/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Fortaleza",
+    "coach": "Juan Vojvoda",
+    "source": "https://ge.globo.com/ce/futebol/times/fortaleza/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Novorizontino",
+    "coach": "Enderson Moreira",
+    "source": "https://ge.globo.com/sp/tem-esporte/futebol/times/novorizontino/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Juventude",
+    "coach": "Maurício Barbieri",
+    "source": "https://ge.globo.com/rs/futebol/times/juventude/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Vila Nova",
+    "coach": "Guto Ferreira",
+    "source": "https://ge.globo.com/go/futebol/times/vila-nova/elenco/",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Ceará",
+    "coach": "Alex de Souza",
+    "source": "https://ge.globo.com/ce/futebol/times/ceara/noticia/2026/12/15/sem-melk-ceara-inicia-pre-temporada-de-2027-veja-jogadores-presentes.ghtml",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Goiás",
+    "coach": "Roger Silva",
+    "source": "https://ge.globo.com/go/futebol/times/goias/noticia/2026/12/15/goias-oficializa-contratacao-do-tecnico-roger-silva-ex-atletico-go.ghtml",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Sport",
+    "coach": "Fábio Matias",
+    "source": "https://ge.globo.com/pe/futebol/times/sport/noticia/2026/12/22/sport-anuncia-a-contratacao-do-tecnico-fabio-matias.ghtml",
+    "observed": "24/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Atlético-GO",
+    "coach": "Ricardo Catalá",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": "Antônio Accioly"
+  },
+  {
+    "club": "Criciúma",
+    "coach": "Umberto Louzer",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": "Heriberto Hülse"
+  },
+  {
+    "club": "Cuiabá",
+    "coach": "Eduardo Barros",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Náutico",
+    "coach": "Bruno Pivetti",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Operário-PR",
+    "coach": "Alberto Valentim",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "São Bernardo",
+    "coach": "Cauan de Almeida",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Botafogo-SP",
+    "coach": "Cláudio Tencati",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Maringá",
+    "coach": "Ivan Campanari",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Ferroviária",
+    "coach": "Rogério Corrêa",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Inter de Limeira",
+    "coach": "Matheus Costa",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Santa Cruz",
+    "coach": "Zé Ricardo",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Internacional",
+    "coach": "Jair Ventura",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Remo",
+    "coach": "Eduardo Baptista",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Chapecoense",
+    "coach": "Vinícius Bergantin",
+    "source": "https://omatogrosso.com/apenas-quatro-dos-40-clubes-das-series-a-e-b-estao-sem-tecnico-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "CRB",
+    "coach": "Luizinho Lopes",
+    "source": "https://www.tnh1.com.br/noticia/nid/crb-oficializa-novo-tecnico-apos-saida-de-fabio-matias-para-o-sport/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Avaí",
+    "coach": "Bernardo Franco",
+    "source": "https://www.agenciarazao.com.br/noticia/6008/esporte/avai-ja-pode-montar-time-titular-apenas-com-reforcos-e-remanescentes.html",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Guarani",
+    "coach": "Marquinhos Santos",
+    "source": "https://www.band.com.br/esportes/guarani-inicia-anuncios-de-reforcos-e-ja-integra-atletas-para-2027",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Ponte Preta",
+    "coach": "Gilson Kleina",
+    "source": "https://cbncampinas.com.br/2026/12/com-novidades-ponte-preta-inicia-preparacao-para-a-temporada-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Paysandu",
+    "coach": "Ignácio Neto",
+    "source": "https://estadodoparaonline.com/elenco-do-paysandu-para-2027-ganha-forma-veja-os-nomes",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Ypiranga-RS",
+    "coach": "Glauber Ramos",
+    "source": "https://www.peleiafc.com/post/gauch%C3%A3o-2027-brasil-guarany-s%C3%A3o-luiz-e-ypiranga-come%C3%A7am-suas-pr%C3%A9-temporadas-saiba-os-elencos-de",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Volta Redonda",
+    "coach": "Rodrigo Santana",
+    "source": "https://jornalopiniao.net/volta-redonda-anuncia-primeiros-reforcos-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Caxias",
+    "coach": "Thiago Gomes",
+    "source": "https://ahoradosul.com.br/conteudos/2026/12/21/sob-nova-gestao-caxias-quer-retornar-as-primeiras-posicoes-do-gauchao-apos-ano-de-eliminacoes-precoces/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Botafogo-PB",
+    "coach": "Victor Ferraz",
+    "source": "https://www.agenciarazao.com.br/noticia/5344/esporte/paulo-assis-avalia-elenco-do-botafogo-pb-para-inicio-de-2027-e-projeta-ajustes-na-serie-c.html",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "América-MG",
+    "coach": "Moacir Júnior",
+    "source": "https://www.otempo.com.br/sports/america/2026/12/25/apos-dez-reforcos-america-mira-a-contratacao-de-atleta-para-uma-posicao-saiba-qual",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Londrina",
+    "coach": "Higo Magalhães",
+    "source": "https://catve.com/noticia/3/489766/elenco-do-londrina-se-apresenta-para-a-temporada-de-2027",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Nacional-AM",
+    "coach": "Luan Carlos",
+    "source": "https://portalraizdigital.com.br/nacional-am-apresenta-elenco-temporada-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Maranhão",
+    "coach": "Maurício Copertino",
+    "source": "https://m.imirante.com/esporte/sao-luis/2026/11/30/maranhao-atletico-apresenta-elenco-inicia-pre-temporada",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Goiatuba",
+    "coach": "Wagner Lopes",
+    "source": "https://esportegoiano.com.br/goiatuba-apresenta-elenco-para-2027-com-reforcos-manutencao-jogadores-acesso",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Anápolis",
+    "coach": "Edson Silva",
+    "source": "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/times-do-interior/com-26-jogadores-elenco-do-anapolis-esta-definido-para-o-goianao-veja-nomes/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "ASA",
+    "coach": "Itamar Schülle",
+    "source": "https://estadaoalagoas.com.br/2026/11/17/asa-chega-a-dez-contratacoes-para-2027-e-confirma-apresentacao-do-elenco-para-22-de-novembro/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Ituano",
+    "coach": "Fausto Dias",
+    "source": "https://www.futebolinterior.com.br/lateral-ex-briosa-no-ituano-para-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Brusque",
+    "coach": "Raul Cabral",
+    "source": "https://agoralitoral.com.br/2026/12/18/brusque-2027-veja-quem-chega-quem-fica-e-quem-sai/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  },
+  {
+    "club": "Uberlândia",
+    "coach": "Danilo Gabriel",
+    "source": "https://www.itatiaia.com.br/esportes/futebol/futebol-nacional/futebol-mineiro/uberlandia-mg/campeao-nacional-em-2026-clube-mineiro-ja-tem-data-para-inicio-de-pre-temporada-2027/",
+    "observed": "25/12/2026",
+    "staff": [],
+    "stadium": ""
+  }
+]
