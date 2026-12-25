@@ -7,6 +7,28 @@ from providers import club
 LEAGUES={'Brasileirão Série B':(62056,'serie b'),'Brasileirão Série C':(64609,'serie c'),'Copa do Nordeste':(521596,'copa do nordeste'),'Libertadores':(11847,'conmebol libertadores'),
  'Paulistão':(405009,'paulista a1'),'Carioca':(531808,'carioca 1'),'Mineiro':(536063,'mineiro 1'),'Gauchão':(406711,'gaucho 1'),'Paranaense':(516490,'paranaense 1'),'Catarinense':(514788,'catarinense 1'),'Goiano':(535212,'goiano 1'),'Baiano':(513086,'baiano 1'),'Pernambucano':(530106,'pernambucano 1'),'Cearense':(519043,'cearense 1'),'Alagoano':(66311,'alagoano'),'Paraense':(534361,'paraense'),'Mato-Grossense':(536914,'matogrossense')}
 RESERVE=30
+# Nome da fonte (sem acento) -> nome do app. Só vale dentro da competição, para não trocar clubes homônimos.
+NAMES_BR={'guarani campinas':'Guarani','paysandu sc':'Paysandu','athletico paranaense':'Athletico-PR','athletico pr':'Athletico-PR','athletico':'Athletico-PR','botafogo pb':'Botafogo-PB','portuguesa rj':'Portuguesa-RJ','ao itabaiana':'Itabaiana','maranhao ac':'Maranhão','ferroviario':'Ferroviário','ypiranga rs':'Ypiranga-RS','retro fc brasil':'Retrô','fluminense pi':'Fluminense-PI','primavera sp':'Primavera-SP','madureira ec':'Madureira','uniao trabalhadores':'URT','democrata gv':'Democrata-GV','north esporte':'North','guarani de bage':'Guarany de Bagé','inter santa maria':'Inter de Santa Maria','foz do iguacu':'Foz do Iguaçu','independiente fsj':'Independente São-Joseense','andraus brasil':'Andraus','aruko sports':'Galo Maringá','porto ba':'Porto-BA','barcelona ba':'Barcelona-BA','atletico alagoinhas':'Atlético de Alagoinhas','maguary pe':'Maguary','quixada':'Quixadá','maracanau':'Maracanã','pague menos':'Tirol','cruzeiro arapiraca':'Cruzeiro de Arapiraca','capitao poco':'Capitão Poço','sao raimundo pa':'São Raimundo-PA','amazonia pa':'Amazônia','bragantino pa':'Bragantino-PA','sao francisco':'São Francisco-PA','ceov operario':'Operário VG','sport sinop':'Sinop','nova mutum ec':'Nova Mutum','primavera mg':'Primavera-MT','operario mt':'Operário-MT','jacuipense':'Jacuipense'}
+NAMES_SA={'club nacional':'Nacional','penarol montevideo':'Peñarol','independ rivadavia':'Independiente Rivadavia','libertad asuncion':'Libertad','independiente medellin':'Independiente Medellín','universidad catolica':'Universidad Católica','estudiantes de la plata':'Estudiantes'}
+PHASES=(('championship','Fase final'),('relegation','Quadrangular do rebaixamento'),('second stage','Segunda fase'),('first stage','Primeira fase'),('regular season','Primeira fase'),('taca guanabara','Taça Guanabara'))
+ORDER={'Fase final':0,'Segunda fase':1,'Quadrangular do rebaixamento':9}
+def team(raw,br):
+ from server import fold
+ k=' '.join(w for w in __import__('re').findall(r'[a-z0-9]+',_plain(raw)))
+ return (NAMES_BR if br else NAMES_SA).get(k) or club(raw,br)
+def _plain(s):
+ import unicodedata
+ return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
+def split(rows):
+ """A fonte às vezes manda dois grupos numa lista só, emendados ou intercalados: a posição se repete.
+ A enésima vez que a posição aparece é do enésimo grupo. Se não fechar 1, 2, 3... em cada um, não mexe."""
+ parts=[];seen={}
+ for r in rows:
+  k=seen[r['pos']]=seen.get(r['pos'],-1)+1
+  while len(parts)<=k:parts.append([])
+  parts[k].append(r)
+ if len(parts)>1 and all(len(p)>=3 and sorted(r['pos'] for r in p)==list(range(1,len(p)+1)) for p in parts):return [sorted(p,key=lambda r:r['pos']) for p in parts]
+ return [sorted(rows,key=lambda r:r['pos'])]
 def pick(*dicts):
  def f(*names):
   for d in dicts:
@@ -20,18 +42,22 @@ def parse(d,name):
  if got!=LEAGUES[name][1]:raise ValueError('unexpected league')
  br=name!='Libertadores';out=[]
  for g in d.get('groups') or []:
-  rows=[]
+  rows=[];bonus='relegation' in str(g.get('name') or '').lower() # há regulamento que dá ponto extra no quadrangular
   for x in g.get('standings') or []:
    f=pick(x,x.get('total') or {});raw=str(x['team']['name']).strip()
-   r=dict(pos=f('position'),name=club(raw,br),j=f('played','games'),v=f('won','wins'),e=f('drawn','draws'),d=f('lost','loses','losses'),gp=f('scoredGoals','goalsFor'),gc=f('receivedGoals','goalsAgainst'),p=f('points'))
-   if not r['name'] or r['j']!=r['v']+r['e']+r['d'] or r['p']>3*r['v']+r['e']:raise ValueError('bad arithmetic')
+   r=dict(pos=f('position'),name=team(raw,br),j=f('played','games'),v=f('won','wins'),e=f('drawn','draws'),d=f('lost','loses','losses'),gp=f('scoredGoals','goalsFor'),gc=f('receivedGoals','goalsAgainst'),p=f('points'))
+   if not r['name'] or r['j']!=r['v']+r['e']+r['d'] or r['p']>3*r['v']+r['e']+(3 if bonus else 0):raise ValueError('bad arithmetic '+'/'.join(str(r[k]) for k in ('name','j','v','e','d','p')))
    rows.append(r)
   if len({r['name'] for r in rows})!=len(rows):raise ValueError('repeated club')
-  if rows:out.append({'group':group(str(g.get('name') or ''),len(d['groups'])),'rows':sorted(rows,key=lambda r:r['pos'])})
- return out
+  if not rows:continue
+  label=group(str(g.get('name') or ''),len(d['groups']));parts=split(rows)
+  for i,part in enumerate(parts):out.append({'group':' · '.join(x for x in (label,'Grupo '+'ABCDEFGH'[i] if len(parts)>1 else '') if x),'rows':part})
+ return sorted(out,key=lambda g:(ORDER.get(g['group'].split(' · ')[0],5),g['group']))
 def group(n,total):
  if total<2:return ''
- return n.replace('Group','Grupo').strip()[:60]
+ import re
+ low=_plain(n);phase=next((v for k,v in PHASES if k in low),'');m=re.search(r'\b(?:group|grupo)\s+([a-h]|\d)\b',low)
+ return ' · '.join(x for x in (phase,'Grupo '+m[1].upper() if m else '') if x) or n.strip()[:60]
 class HLTables:
  def __init__(self,e):self.e=e;self.data={}
  def fetch(self,name,season):
