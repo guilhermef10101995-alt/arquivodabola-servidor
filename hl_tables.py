@@ -15,6 +15,7 @@ ORDER={'Fase final':0,'Segunda fase':1,'Quadrangular do rebaixamento':9}
 def team(raw,br):
  from server import fold
  k=' '.join(w for w in __import__('re').findall(r'[a-z0-9]+',_plain(raw)))
+ if br and k.startswith('maracana'):return 'Maracanã' # a fonte usa o nome da cidade, com grafia variável
  return (NAMES_BR if br else NAMES_SA).get(k) or club(raw,br)
 def _plain(s):
  import unicodedata
