@@ -1,6 +1,7 @@
 """Optional FCM transport. No sports data is obtained from Firebase."""
 import hashlib,json,time,os
 from datetime import timedelta
+NEWS_WINDOW=3*3600
 LABEL={'gol':'GOL','gol_penalti':'Gol de pênalti','gol_contra':'Gol contra','amarelo':'Cartão amarelo','vermelho':'Cartão vermelho','inicio':'Início da partida','intervalo':'Intervalo','fim':'Fim de jogo','var':'Revisão do VAR','gol_anulado':'Gol anulado'}
 def payload(g,e):
     typ='gol_anulado' if e.get('cancelled') else e['type']
@@ -13,6 +14,27 @@ def payload(g,e):
     team=g.get(e.get('side'),'')
     title=' · '.join(x for x in (LABEL[typ],team,e.get('player',''),(e.get('minute','')+"′") if e.get('minute') else '') if x)
     return dict(event_id=eid,match=g['key'],type=typ,title=title,body=f"{g['home']} {scoretext} {g['away']} · {g['competition']}",home=g['home'],away=g['away'],competition=g['competition'],timestamp=str(int(e['observed_at'])))
+def news_payload(post,now):
+    """Matéria publicada no WordPress. O aparelho filtra por clube favorito e descarta repetidas pelo event_id."""
+    import html,re,datetime as dt
+    title=html.unescape(re.sub(r'<[^>]+>','',str((post.get('title') or {}).get('rendered') or ''))).strip()
+    if type(post.get('id')) is not int or not title:return None
+    seen=dt.datetime.fromisoformat(post['date_gmt']).replace(tzinfo=dt.timezone.utc).timestamp()
+    if not 0<=now-seen<=NEWS_WINDOW:return None
+    return dict(event_id=f"post-{post['id']}",post=str(post['id']),type='noticia',title='Arquivo da Bola',body=title[:200],timestamp=str(int(now)))
+def dispatch_news(engine,posts,send=None,now=None):
+    now=time.time() if now is None else now;send=send or deliver;count=0
+    with engine.lock:state=engine.state.setdefault('push_sent',{})
+    items=[]
+    for post in posts:
+        try:p=news_payload(post,now)
+        except (ValueError,KeyError,TypeError,AttributeError):continue
+        if p and p['event_id'] not in state:items.append(p)
+    for p in items[:3]: # limite por ciclo: sem enxurrada quando várias matérias saem juntas
+        send(p)
+        with engine.lock:state[p['event_id']]=now;engine.save()
+        count+=1
+    return count
 def deliver(data):
     import firebase_admin
     from firebase_admin import messaging
@@ -33,7 +55,7 @@ def dispatch(engine,send=deliver,now=None):
     count=0
     for p in candidates:
         try:send(p)
-        except Exception:continue
+        except Exception as e:engine.push_error=type(e).__name__;continue
         with engine.lock:
             state[p['event_id']]=now;engine.save()
         count+=1

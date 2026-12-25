@@ -10,6 +10,8 @@ services:
       - key: ENABLE_COMMERCIAL_API
         value: "0"
       - key: ENABLE_FCM_PUSH
-        value: "0"
+        value: "1"
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase.json
       - key: EDITORIAL_INGEST_TOKEN
         generateValue: true
