@@ -7,6 +7,7 @@ import datetime as dt,re
 FD_URL='https://api.football-data.org/v4/matches'
 HL_URL='https://soccer.highlightly.net/matches'
 FD_COMP={'BSA':'Brasileirão Série A','PL':'Premier League','PD':'La Liga','SA':'Serie A (Itália)','BL1':'Bundesliga','FL1':'Ligue 1','CL':'Champions League','PPL':'Liga Portugal','DED':'Eredivisie','ELC':'Championship','WC':'Copa do Mundo','EC':'Eurocopa'}
+FD_STAGE={'PLAYOFFS':'Playoffs','PLAYOFF_ROUND_1':'Playoffs','LAST_64':'32 avos de final','LAST_32':'16 avos de final','LAST_16':'Oitavas de final','ROUND_OF_16':'Oitavas de final','QUARTER_FINALS':'Quartas de final','SEMI_FINALS':'Semifinal','THIRD_PLACE':'Disputa do 3º lugar','FINAL':'Final'}
 FD_STATUS={'SCHEDULED':'previsto','TIMED':'previsto','IN_PLAY':'ao_vivo','PAUSED':'ao_vivo','FINISHED':'finalizado','AWARDED':'finalizado','SUSPENDED':'interrompido','POSTPONED':'adiado','CANCELLED':'cancelado'}
 HL_STATUS={'not started':'previsto','to be announced':'previsto','first half':'ao_vivo','second half':'ao_vivo','half time':'ao_vivo','extra time':'ao_vivo','break time':'ao_vivo','penalties':'ao_vivo','in progress':'ao_vivo','finished':'finalizado','finished after penalties':'finalizado','finished after extra time':'finalizado','awarded':'finalizado','postponed':'adiado','cancelled':'cancelado','suspended':'interrompido','interrupted':'interrompido','abandoned':'interrompido'}
 HL_COMP={'serie a':'Brasileirão Série A','serie b':'Brasileirão Série B','serie c':'Brasileirão Série C','serie d':'Brasileirão Série D','copa do brasil':'Copa do Brasil','supercopa do brasil':'Supercopa do Brasil','copa do nordeste':'Copa do Nordeste','copa verde':'Copa Verde','paulista a1':'Paulistão','paulista':'Paulistão','carioca 1':'Carioca','carioca':'Carioca','mineiro 1':'Mineiro','mineiro':'Mineiro','gaucho 1':'Gaúcho','gaucho':'Gaúcho','paranaense 1':'Paranaense','paranaense':'Paranaense','catarinense 1':'Catarinense','catarinense':'Catarinense','goiano 1':'Goiano','goiano':'Goiano','baiano 1':'Baiano','baiano':'Baiano','pernambucano 1':'Pernambucano','pernambucano':'Pernambucano','cearense 1':'Cearense','cearense':'Cearense','alagoano':'Alagoano','matogrossense':'Mato-Grossense','paraense':'Paraense'}
@@ -41,7 +42,14 @@ def football_data(x,seen):
  comp=FD_COMP.get((x.get('competition') or {}).get('code'));status=FD_STATUS.get(x.get('status'))
  if not comp or not status:return None
  w=when_brt(x['utcDate']);ft=(x.get('score') or {}).get('fullTime') or {};on=status in ('ao_vivo','finalizado')
- rd=f"Rodada {x['matchday']}" if type(x.get('matchday')) is int else ''
+ rd=FD_STAGE.get(x.get('stage')) or (f"Rodada {x['matchday']}" if type(x.get('matchday')) is int else '')
+ sc=x.get('score') or {}
+ if on and sc.get('duration')=='PENALTY_SHOOTOUT':
+  # na fonte, o placar final soma os pênaltis: separa os dois
+  a,b,c=(sc.get(k) or {} for k in ('regularTime','extraTime','penalties'))
+  if type(a.get('home')) is int and type(a.get('away')) is int:
+   ft={k:a[k]+(b.get(k) or 0) for k in ('home','away')}
+   if type(c.get('home')) is int and type(c.get('away')) is int:rd=' · '.join(v for v in (rd,f"Pênaltis: {c['home']} x {c['away']}") if v)
  return clean({'date':w.date().isoformat(),'time':'' if x['status']=='SCHEDULED' else w.strftime('%H:%M'),'home':club(x['homeTeam'].get('name')),'away':club(x['awayTeam'].get('name')),'competition':comp,'status':status,'hs':ft.get('home') if on else None,'as':ft.get('away') if on else None,'note':rd,'source':'football-data.org','provider_id':'fd:'+str(x['id']),'priority':1,'observed_at':seen})
 def highlightly(x,seen,unmapped=None):
  from server import clean

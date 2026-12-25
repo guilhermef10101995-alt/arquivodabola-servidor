@@ -1,7 +1,7 @@
 """Partial competition summaries. Never represent official standings."""
 import re, unicodedata
-EURO={'Premier League','La Liga','Serie A (Itália)','Bundesliga','Ligue 1','Liga Portugal','Champions League','Europa League','Copa da Liga Inglesa'}
-LEAGUES={'Brasileirão Série A','Brasileirão Série B','Premier League','La Liga','Serie A (Itália)','Bundesliga','Ligue 1','Liga Portugal'}
+EURO={'Premier League','La Liga','Serie A (Itália)','Bundesliga','Ligue 1','Liga Portugal','Champions League','Europa League','Copa da Liga Inglesa','Championship','Eredivisie'}
+LEAGUES={'Brasileirão Série A','Brasileirão Série B','Premier League','La Liga','Serie A (Itália)','Bundesliga','Ligue 1','Liga Portugal','Championship','Eredivisie'}
 def key(s):return ''.join(c for c in unicodedata.normalize('NFKD',s.casefold()) if not unicodedata.combining(c))
 def season(g):
     try:
