@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: arquivodabola-servidor
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: OPENFOOTBALL_LEAGUES
+        value: en.1,es.1,it.1,de.1,fr.1
+      - key: ENABLE_COMMERCIAL_API
+        value: "0"
+      - key: ENABLE_FCM_PUSH
+        value: "0"
+      - key: EDITORIAL_INGEST_TOKEN
+        generateValue: true
