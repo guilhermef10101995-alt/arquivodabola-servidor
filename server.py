@@ -1,4 +1,4 @@
-"""Arquivo da Bola Data Engine 0.10.10 — single process, Python 3.10+, stdlib."""
+"""Arquivo da Bola Data Engine 0.10.11 — single process, Python 3.10+, stdlib."""
 import gzip
 import os,json,time,threading,math,datetime as dt,unicodedata,re,urllib.request,urllib.parse,urllib.error,hmac
 from pathlib import Path
@@ -101,11 +101,11 @@ def bundled_squad(name):
  except (OSError,ValueError,KeyError,TypeError):return None
 
 def fetch(url,headers=None):
- with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArquivoDaBola-DataEngine/0.10.10',**(headers or {})}),timeout=15) as r:
+ with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArquivoDaBola-DataEngine/0.10.11',**(headers or {})}),timeout=15) as r:
   return json.loads(r.read(16_000_000)),r.headers
 class Engine:
  def __init__(self,path=None):
-  self.news_sent=0;self.push_error=''
+  self.news_sent=0;self.push_error='';self.hook_at=0;self.hook_checks=[];self.wake=threading.Event()
   self.path=Path(path or os.getenv('STATE_FILE','state.json'));self.lock=threading.RLock();self.key=os.getenv('API_FOOTBALL_KEY','');self.feed=os.getenv('AUTHORIZED_FEED_URL','');self.token=os.getenv('AUTHORIZED_FEED_TOKEN','');self.ingest_token=os.getenv('EDITORIAL_INGEST_TOKEN','');self.cap=min(90,max(1,int(os.getenv('DAILY_CAP','80'))));self.interval=max(1800,int(os.getenv('API_INTERVAL_SECONDS','1800')));self.open_leagues=[x for x in os.getenv('OPENFOOTBALL_LEAGUES','').split(',') if x in OPEN_SOURCES];self.state={'games':[],'squads':{},'conflicts':{},'quota_day':'','used':0,'remaining':None,'jobs':{},'errors':{}}
   if self.path.exists():self.state.update(json.loads(self.path.read_text()))
  def save(self):
@@ -146,6 +146,17 @@ class Engine:
   return out
  def wp(self):
   data,_=fetch(WP);c=data['content'];return editorial_rows(c['rendered'] if isinstance(c,dict) else c)
+ def hook(self,now=None):
+  """Aviso do WordPress de que algo foi publicado. Não traz assinatura: nada do conteúdo é usado, só antecipa a consulta ao blog."""
+  now=time.time() if now is None else now
+  with self.lock:
+   if now-self.hook_at<15:return False
+   self.hook_at=now;self.hook_checks=[now,now+60,now+180] # repete: a API pública pode demorar a mostrar a matéria
+  self.wake.set();return True
+ def news_due(self,now=None):
+  now=time.time() if now is None else now
+  with self.lock:
+   hit=any(x<=now for x in self.hook_checks);self.hook_checks=[x for x in self.hook_checks if x>now];return hit
  def news(self):
   from push import dispatch_news
   posts,_=fetch(NEWS)
@@ -203,7 +214,7 @@ class Engine:
    games=[]
    for g in self.state['games']:
     x=dict(g);x['stale']=g['status']=='ao_vivo' and stamp()-g['observed_at']>(600 if g['priority']==3 else self.interval+300);games.append(x)
-   return {'version':'0.10.10','games':games,'generated_at':stamp(),'sources':{'api_configured':bool(self.key) and os.getenv('ENABLE_COMMERCIAL_API','0')=='1','complementary_configured':bool(self.feed),'openfootball_leagues':self.open_leagues,'conflicts_pending':len(self.state.get('conflicts',{})),'jobs':self.state['jobs'],'errors':self.state['errors']},'coverage':'partial','api_interval_seconds':self.interval}
+   return {'version':'0.10.11','games':games,'generated_at':stamp(),'sources':{'api_configured':bool(self.key) and os.getenv('ENABLE_COMMERCIAL_API','0')=='1','complementary_configured':bool(self.feed),'openfootball_leagues':self.open_leagues,'conflicts_pending':len(self.state.get('conflicts',{})),'jobs':self.state['jobs'],'errors':self.state['errors']},'coverage':'partial','api_interval_seconds':self.interval}
 
 def serve():
  e=Engine()
@@ -215,12 +226,12 @@ def serve():
     if os.getenv("ENABLE_FCM_PUSH")=="1":
      from push import dispatch
      dispatch(e)
-     if time.time()-news_at[0]>=120:
+     if time.time()-news_at[0]>=120 or e.news_due():
       news_at[0]=time.time()
       try:e.news()
       except Exception as ex:e.push_error=type(ex).__name__
    except Exception as ex:print(type(ex).__name__,flush=True)
-   time.sleep(20)
+   e.wake.wait(20);e.wake.clear()
  threading.Thread(target=loop,daemon=True).start()
  class Handler(BaseHTTPRequestHandler):
   def send_body(self,raw):
@@ -231,6 +242,10 @@ def serve():
    raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Access-Control-Allow-Origin','*');self.send_header('Cache-Control','no-store' if status!=200 else 'public, max-age=20');self.send_body(raw)
   def do_POST(self):
    path=urllib.parse.urlsplit(self.path).path
+   if path=='/v1/hook/wordpress':
+    try:self.rfile.read(max(0,min(int(self.headers.get('Content-Length','0')),1000000)))
+    except ValueError:pass
+    e.hook();return self.send_json({'ok':True},200)
    if path not in ('/v1/editorial/games','/v1/editorial/squads'):return self.send_json({'error':'not found'},404)
    expected='Bearer '+e.ingest_token
    if not e.ingest_token or not hmac.compare_digest(self.headers.get('Authorization',''),expected):return self.send_json({'error':'unauthorized'},401)
@@ -259,7 +274,7 @@ def serve():
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('club',[''])[0].strip()
     if not name or len(name)>120:data={'error':'invalid club name'};status=400
     else:
-     with e.lock:data={'version':'0.10.10','squad':roster(e.state['games'],name,e.state.get('squads',{}).get(key(name)) or bundled_squad(name))}
+     with e.lock:data={'version':'0.10.11','squad':roster(e.state['games'],name,e.state.get('squads',{}).get(key(name)) or bundled_squad(name))}
      status=200
    elif path=='/v1/clubs':
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('name',[''])[0].strip()
@@ -270,9 +285,9 @@ def serve():
      try:
       facts=json.loads(Path(__file__).with_name('club_info_108.json').read_text(encoding='utf-8'));club['institutional']=next((x for x in facts if key(x['club'])==key(name)),None)
      except (OSError,ValueError,KeyError,TypeError):pass
-     data={'version':'0.10.10','club':club};status=200
-   elif path=='/v1/competitions':data={'version':'0.10.10','coverage':'partial','competitions':summarize(e.snapshot()['games'])};status=200
-   elif path=='/health':data={'status':'ok','version':'0.10.10','push':{'enabled':os.getenv('ENABLE_FCM_PUSH')=='1','credential_file':os.path.isfile(os.getenv('GOOGLE_APPLICATION_CREDENTIALS','')),'news_sent':e.news_sent,'last_error':e.push_error}};status=200
+     data={'version':'0.10.11','club':club};status=200
+   elif path=='/v1/competitions':data={'version':'0.10.11','coverage':'partial','competitions':summarize(e.snapshot()['games'])};status=200
+   elif path=='/health':data={'status':'ok','version':'0.10.11','push':{'enabled':os.getenv('ENABLE_FCM_PUSH')=='1','credential_file':os.path.isfile(os.getenv('GOOGLE_APPLICATION_CREDENTIALS','')),'news_sent':e.news_sent,'last_hook':int(e.hook_at),'last_error':e.push_error}};status=200
    else:data={'error':'not found'};status=404
    raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Access-Control-Allow-Origin','*');self.send_header('Cache-Control','public, max-age=20');self.send_body(raw)
  ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8080'))),Handler).serve_forever()
