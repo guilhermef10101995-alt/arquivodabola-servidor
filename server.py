@@ -105,7 +105,7 @@ def fetch(url,headers=None):
   return json.loads(r.read(16_000_000)),r.headers
 class Engine:
  def __init__(self,path=None):
-  self.news_sent=0;self.push_error='';self.hook_at=0;self.hook_checks=[];self.wake=threading.Event();self.fd_key=os.getenv('FOOTBALL_DATA_TOKEN','').strip();self.hl_key=os.getenv('HIGHLIGHTLY_KEY','').strip();self.unmapped=set();self.probe=None
+  self.news_sent=0;self.push_error='';self.hook_at=0;self.hook_checks=[];self.wake=threading.Event();self.fd_key=os.getenv('FOOTBALL_DATA_TOKEN','').strip();self.hl_key=os.getenv('HIGHLIGHTLY_KEY','').strip();self.unmapped=set();self.probe=None;self.sb={}
   from tables import Tables
   self.tables=Tables(self,stamp,lambda u,h:fetch(u,h))
   self.path=Path(path or os.getenv('STATE_FILE','state.json'));self.lock=threading.RLock();self.key=os.getenv('API_FOOTBALL_KEY','');self.feed=os.getenv('AUTHORIZED_FEED_URL','');self.token=os.getenv('AUTHORIZED_FEED_TOKEN','');self.ingest_token=os.getenv('EDITORIAL_INGEST_TOKEN','');self.cap=min(90,max(1,int(os.getenv('DAILY_CAP','80'))));self.interval=max(1800,int(os.getenv('API_INTERVAL_SECONDS','1800')));self.open_leagues=[x for x in os.getenv('OPENFOOTBALL_LEAGUES','').split(',') if x in OPEN_SOURCES];self.state={'games':[],'squads':{},'conflicts':{},'quota_day':'','used':0,'remaining':None,'jobs':{},'errors':{}}
@@ -187,6 +187,24 @@ class Engine:
   self.unmapped|=unmapped
   editorial={g['key'] for g in self.state['games'] if g['status'] in TERMINAL and (g['priority']==3 or g['source'].startswith('Editorial'))}
   return [g for x in out if (g:=adopt(self.state['games'],x))['key'] not in editorial]
+ def serie_b(self):
+  """Tabela pronta da Série B, 1 consulta a cada 30 min no máximo e nunca antes da estreia. Tabela que não confere é descartada."""
+  from serie_b import START,SEASON,parse
+  name='Brasileirão Série B';none={'competition':name,'supported':False}
+  with self.lock:
+   c=self.sb
+   if self.hl_key and date_brt()>=START and stamp()-c.get('tried',0)>=1800:
+    c['tried']=stamp();base='https://soccer.highlightly.net/';head={'x-rapidapi-key':self.hl_key}
+    try:
+     if not c.get('id'):
+      d=self.source('hl',base+'leagues?'+urllib.parse.urlencode({'countryCode':'BR','limit':100}),head,90)
+      c['id']=next((x['id'] for x in (d or {}).get('data') or [] if fold(x.get('name') or '')=='serie b'),None)
+     if c.get('id'):
+      d=self.source('hl',base+'standings?'+urllib.parse.urlencode({'leagueId':c['id'],'season':SEASON}),head,90)
+      if d is not None:c['rows']=parse(d);c['at']=stamp();c.pop('error',None)
+    except Exception as ex:c['error']=type(ex).__name__
+   if not c.get('rows'):return none
+   return {'competition':name,'supported':True,'season':SEASON,'pending':False,'standings':[{'group':'','rows':c['rows']}],'standings_at':c['at']}
  def hl_probe(self):
   """Diagnóstico único por partida do servidor: que campeonatos a chave cobre e em que formato vem a classificação."""
   if not self.hl_key or self.probe is not None:return
@@ -307,7 +325,7 @@ def serve():
       except Exception as ex:e.push_error=type(ex).__name__
    except Exception as ex:print(type(ex).__name__,flush=True)
    e.wake.wait(20);e.wake.clear()
- threading.Thread(target=loop,daemon=True).start();threading.Thread(target=e.tables.run,daemon=True).start();threading.Thread(target=e.hl_probe,daemon=True).start()
+ threading.Thread(target=loop,daemon=True).start();threading.Thread(target=e.tables.run,daemon=True).start()
  class Handler(BaseHTTPRequestHandler):
   def send_body(self,raw):
    self.send_header('Vary','Accept-Encoding')
@@ -364,8 +382,9 @@ def serve():
    elif path=='/v1/competition':
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('name',[''])[0].strip()
     if not name or len(name)>120:data={'error':'invalid competition name'};status=400
-    else:data={'version':'0.10.16',**e.tables.get(name)};status=200
-   elif path=='/v1/diag':data={'version':'0.10.16','probe':e.probe};status=200
+    else:data={'version':'0.10.16',**(e.serie_b() if name=='Brasileirão Série B' else e.tables.get(name))};status=200
+   elif path=='/v1/diag':
+    e.hl_probe();data={'version':'0.10.16','probe':e.probe};status=200
    elif path=='/v1/competitions':data={'version':'0.10.16','coverage':'partial','competitions':summarize(e.snapshot()['games'])};status=200
    elif path=='/health':data={'status':'ok','version':'0.10.16','push':{'enabled':os.getenv('ENABLE_FCM_PUSH')=='1','credential_file':os.path.isfile(os.getenv('GOOGLE_APPLICATION_CREDENTIALS','')),'news_sent':e.news_sent,'last_hook':int(e.hook_at),'last_error':e.push_error},'sources':e.source_status(),'tables':e.tables.status()};status=200
    else:data={'error':'not found'};status=404

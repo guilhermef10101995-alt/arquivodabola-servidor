@@ -1,0 +1,649 @@
+{
+ "data": {
+  "Brasileirão Série B": {
+   "current": "2027",
+   "zones": [
+    [
+     1,
+     2,
+     "up",
+     "Acesso direto"
+    ],
+    [
+     3,
+     6,
+     "mid",
+     "Playoffs de acesso"
+    ],
+    [
+     17,
+     20,
+     "down",
+     "Rebaixamento"
+    ]
+   ],
+   "seasons": {
+    "2027": {
+     "season": "2027",
+     "upcoming": true,
+     "starts": "2027-03-20",
+     "info": "Começa em 20 de março de 2027 e vai até 27 de novembro. Playoffs de acesso em 23 e 27 de novembro.",
+     "standings": [
+      {
+       "group": "",
+       "rows": [
+        {
+         "pos": 0,
+         "name": "Athletic",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Atlético-GO",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Botafogo",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Botafogo-SP",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Ceará",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Chapecoense",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "CRB",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Criciúma",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Cuiabá",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Ferroviária",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Goiás",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Inter de Limeira",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Internacional",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Maringá",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Náutico",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Operário-PR",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Remo",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Santa Cruz",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "São Bernardo",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        },
+        {
+         "pos": 0,
+         "name": "Sport",
+         "j": 0,
+         "v": 0,
+         "e": 0,
+         "d": 0,
+         "gp": 0,
+         "gc": 0,
+         "p": 0
+        }
+       ]
+      }
+     ]
+    },
+    "2026": {
+     "season": "2026",
+     "info": "Classificação final. Campeão: Novorizontino. Subiram Novorizontino, Juventude, Vila Nova e Fortaleza (os dois últimos nos playoffs). Caíram Avaí, Londrina, América-MG e Ponte Preta.",
+     "standings": [
+      {
+       "group": "",
+       "rows": [
+        {
+         "pos": 1,
+         "name": "Novorizontino",
+         "j": 38,
+         "v": 21,
+         "e": 10,
+         "d": 7,
+         "gp": 67,
+         "gc": 32,
+         "p": 73
+        },
+        {
+         "pos": 2,
+         "name": "Juventude",
+         "j": 38,
+         "v": 20,
+         "e": 11,
+         "d": 7,
+         "gp": 51,
+         "gc": 26,
+         "p": 71
+        },
+        {
+         "pos": 3,
+         "name": "Vila Nova",
+         "j": 38,
+         "v": 19,
+         "e": 9,
+         "d": 10,
+         "gp": 53,
+         "gc": 39,
+         "p": 66
+        },
+        {
+         "pos": 4,
+         "name": "Fortaleza",
+         "j": 38,
+         "v": 17,
+         "e": 14,
+         "d": 7,
+         "gp": 45,
+         "gc": 33,
+         "p": 65
+        },
+        {
+         "pos": 5,
+         "name": "Criciúma",
+         "j": 38,
+         "v": 18,
+         "e": 8,
+         "d": 12,
+         "gp": 38,
+         "gc": 32,
+         "p": 62
+        },
+        {
+         "pos": 6,
+         "name": "Atlético-GO",
+         "j": 38,
+         "v": 16,
+         "e": 13,
+         "d": 9,
+         "gp": 46,
+         "gc": 35,
+         "p": 61
+        },
+        {
+         "pos": 7,
+         "name": "CRB",
+         "j": 38,
+         "v": 17,
+         "e": 8,
+         "d": 13,
+         "gp": 58,
+         "gc": 52,
+         "p": 59
+        },
+        {
+         "pos": 8,
+         "name": "Goiás",
+         "j": 38,
+         "v": 17,
+         "e": 7,
+         "d": 14,
+         "gp": 39,
+         "gc": 44,
+         "p": 58
+        },
+        {
+         "pos": 9,
+         "name": "Sport",
+         "j": 38,
+         "v": 15,
+         "e": 13,
+         "d": 10,
+         "gp": 53,
+         "gc": 42,
+         "p": 58
+        },
+        {
+         "pos": 10,
+         "name": "Operário-PR",
+         "j": 38,
+         "v": 16,
+         "e": 9,
+         "d": 13,
+         "gp": 51,
+         "gc": 50,
+         "p": 57
+        },
+        {
+         "pos": 11,
+         "name": "São Bernardo",
+         "j": 38,
+         "v": 14,
+         "e": 11,
+         "d": 13,
+         "gp": 54,
+         "gc": 44,
+         "p": 53
+        },
+        {
+         "pos": 12,
+         "name": "Botafogo-SP",
+         "j": 38,
+         "v": 14,
+         "e": 9,
+         "d": 15,
+         "gp": 45,
+         "gc": 41,
+         "p": 51
+        },
+        {
+         "pos": 13,
+         "name": "Athletic",
+         "j": 38,
+         "v": 11,
+         "e": 15,
+         "d": 12,
+         "gp": 46,
+         "gc": 46,
+         "p": 48
+        },
+        {
+         "pos": 14,
+         "name": "Cuiabá",
+         "j": 38,
+         "v": 11,
+         "e": 14,
+         "d": 13,
+         "gp": 34,
+         "gc": 33,
+         "p": 47
+        },
+        {
+         "pos": 15,
+         "name": "Náutico",
+         "j": 38,
+         "v": 12,
+         "e": 10,
+         "d": 16,
+         "gp": 41,
+         "gc": 51,
+         "p": 46
+        },
+        {
+         "pos": 16,
+         "name": "Ceará",
+         "j": 38,
+         "v": 11,
+         "e": 11,
+         "d": 16,
+         "gp": 39,
+         "gc": 48,
+         "p": 44
+        },
+        {
+         "pos": 17,
+         "name": "Avaí",
+         "j": 38,
+         "v": 12,
+         "e": 7,
+         "d": 19,
+         "gp": 37,
+         "gc": 47,
+         "p": 43
+        },
+        {
+         "pos": 18,
+         "name": "Londrina",
+         "j": 38,
+         "v": 9,
+         "e": 8,
+         "d": 21,
+         "gp": 47,
+         "gc": 59,
+         "p": 35
+        },
+        {
+         "pos": 19,
+         "name": "América-MG",
+         "j": 38,
+         "v": 8,
+         "e": 5,
+         "d": 25,
+         "gp": 27,
+         "gc": 57,
+         "p": 29
+        },
+        {
+         "pos": 20,
+         "name": "Ponte Preta",
+         "j": 38,
+         "v": 3,
+         "e": 6,
+         "d": 29,
+         "gp": 21,
+         "gc": 81,
+         "p": 15
+        }
+       ]
+      }
+     ],
+     "scorers": [
+      {
+       "name": "Mikael",
+       "team": "CRB",
+       "goals": 18
+      },
+      {
+       "name": "Robson",
+       "team": "Novorizontino",
+       "goals": 17
+      },
+      {
+       "name": "Gustavo Coutinho",
+       "team": "Atlético-GO",
+       "goals": 15
+      },
+      {
+       "name": "Perotti",
+       "team": "Sport",
+       "goals": 15
+      },
+      {
+       "name": "Chrystian Barletta",
+       "team": "Sport",
+       "goals": 14
+      },
+      {
+       "name": "Gabriel Boschilia",
+       "team": "Operário-PR",
+       "goals": 13
+      },
+      {
+       "name": "Rômulo",
+       "team": "Novorizontino",
+       "goals": 12
+      },
+      {
+       "name": "Bruno Santos",
+       "team": "Londrina",
+       "goals": 11
+      },
+      {
+       "name": "Hygor",
+       "team": "Botafogo-SP",
+       "goals": 11
+      },
+      {
+       "name": "Kadu Sousa",
+       "team": "Goiás",
+       "goals": 11
+      }
+     ],
+     "scorers_note": "Dez maiores goleadores.",
+     "matches": [
+      {
+       "date": "2026-11-22",
+       "time": "16:00",
+       "home": "Criciúma",
+       "away": "Fortaleza",
+       "competition": "Brasileirão Série B",
+       "source": "Registro histórico",
+       "venue": "",
+       "note": "Playoffs de acesso · Jogo de ida",
+       "provider_id": "",
+       "status": "finalizado",
+       "hs": 1,
+       "post": 0,
+       "as": 0,
+       "observed_at": 1798200000.0,
+       "priority": 1,
+       "key": "2026 11 22|brasileirao serie b|criciuma|fortaleza",
+       "events": []
+      },
+      {
+       "date": "2026-11-22",
+       "time": "18:30",
+       "home": "Atlético-GO",
+       "away": "Vila Nova",
+       "competition": "Brasileirão Série B",
+       "source": "Registro histórico",
+       "venue": "",
+       "note": "Playoffs de acesso · Jogo de ida",
+       "provider_id": "",
+       "status": "finalizado",
+       "hs": 1,
+       "post": 0,
+       "as": 1,
+       "observed_at": 1798200000.0,
+       "priority": 1,
+       "key": "2026 11 22|brasileirao serie b|atletico go|vila nova",
+       "events": []
+      },
+      {
+       "date": "2026-11-27",
+       "time": "20:00",
+       "home": "Vila Nova",
+       "away": "Atlético-GO",
+       "competition": "Brasileirão Série B",
+       "source": "Registro histórico",
+       "venue": "",
+       "note": "Playoffs de acesso · Jogo de volta",
+       "provider_id": "",
+       "status": "finalizado",
+       "hs": 2,
+       "post": 0,
+       "as": 0,
+       "observed_at": 1798200000.0,
+       "priority": 1,
+       "key": "2026 11 27|brasileirao serie b|vila nova|atletico go",
+       "events": []
+      },
+      {
+       "date": "2026-11-28",
+       "time": "20:00",
+       "home": "Fortaleza",
+       "away": "Criciúma",
+       "competition": "Brasileirão Série B",
+       "source": "Registro histórico",
+       "venue": "",
+       "note": "Playoffs de acesso · Jogo de volta",
+       "provider_id": "",
+       "status": "finalizado",
+       "hs": 2,
+       "post": 0,
+       "as": 0,
+       "observed_at": 1798200000.0,
+       "priority": 1,
+       "key": "2026 11 28|brasileirao serie b|fortaleza|criciuma",
+       "events": []
+      }
+     ]
+    }
+   }
+  }
+ },
+ "audit": {
+  "classificação 2026": [
+   "https://www.goal.com/br/campeonato/serie-b/tabela-de-classifica%C3%A7%C3%A3o/5zr0b05eyx25km7z1k03ca9jx",
+   "https://futebolblog.com.br/tabela-serie-b-2026/"
+  ],
+  "artilharia 2026": [
+   "https://revistaoeste.com/esporte/artilheiros-serie-b-2026-ranking-final-goleadores/"
+  ],
+  "playoffs 2026": [
+   "https://www.correio24horas.com.br/esportes/playoffs-da-serie-b-tem-data-definida-veja-quando-serao-os-jogos-1126",
+   "https://abcdoabc.com.br/playoffs-da-serie-b-2026-saiba-os-resultados/",
+   "https://www.gazetaesportiva.com/?p=3894930",
+   "https://www.maisgoias.com.br/esportes/fortaleza-reverte-vantagem-do-criciuma-e-garante-ultima-vaga-a-serie-a/"
+  ],
+  "participantes 2027": [
+   "https://ederluiz.com.vc/noticia/botafogo-e-internacional-se-juntam-a-chapecoense-e-remo-entre-os-rebaixados-veja-lista/"
+  ],
+  "datas 2027": [
+   "https://www.cbf.com.br/futebol-brasileiro/noticias/campeonato-brasileiro/a/cbf-oficializa-calendario-do-futebol-profissional-masculino-de-2027"
+  ],
+  "desempate": [
+   "https://esportegoiano.com.br/cbf-anuncia-mudancas-brasileirao-2027-veja-que-muda"
+  ],
+  "consultado_em": "25/12/2026"
+ }
+}

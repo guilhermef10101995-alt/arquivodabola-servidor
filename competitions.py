@@ -33,5 +33,5 @@ def summarize(games):
             for e in g.get('events',[]):
                 if e.get('type') not in ('gol','gol_penalti') or e.get('cancelled') or not e.get('player','').strip() or e.get('side') not in ('home','away') or not e.get('id') or e['id'] in seen:continue
                 seen.add(e['id']);club=g[e['side']];p=players.setdefault((key(e['player']),key(club)),dict(name=e['player'],team=club,goals=0));p['goals']+=1
-        out.append(dict(competition=name,season=s,coverage='partial',official=False,match_count=len(matches),finished_count=finished,standings=sorted(teams.values(),key=lambda r:(-r['p'],r['gc']-r['gp'],-r['gp'],r['name'])),scorers=sorted(players.values(),key=lambda r:(-r['goals'],r['name']))))
+        out.append(dict(competition=name,season=s,coverage='partial',official=False,match_count=len(matches),finished_count=finished,standings=sorted(teams.values(),key=lambda r:(-r['p'],-r['v'] if name.startswith('Brasileirão') else 0,r['gc']-r['gp'],-r['gp'],r['name'])),scorers=sorted(players.values(),key=lambda r:(-r['goals'],r['name']))))
     return out
