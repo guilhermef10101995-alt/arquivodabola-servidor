@@ -1,4 +1,4 @@
-"""Arquivo da Bola Data Engine 0.10.11 — single process, Python 3.10+, stdlib."""
+"""Arquivo da Bola Data Engine 0.10.12 — single process, Python 3.10+, stdlib."""
 import gzip
 import os,json,time,threading,math,datetime as dt,unicodedata,re,urllib.request,urllib.parse,urllib.error,hmac
 from pathlib import Path
@@ -101,11 +101,11 @@ def bundled_squad(name):
  except (OSError,ValueError,KeyError,TypeError):return None
 
 def fetch(url,headers=None):
- with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArquivoDaBola-DataEngine/0.10.11',**(headers or {})}),timeout=15) as r:
+ with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArquivoDaBola-DataEngine/0.10.12',**(headers or {})}),timeout=15) as r:
   return json.loads(r.read(16_000_000)),r.headers
 class Engine:
  def __init__(self,path=None):
-  self.news_sent=0;self.push_error='';self.hook_at=0;self.hook_checks=[];self.wake=threading.Event()
+  self.news_sent=0;self.push_error='';self.hook_at=0;self.hook_checks=[];self.wake=threading.Event();self.fd_key=os.getenv('FOOTBALL_DATA_TOKEN','').strip();self.hl_key=os.getenv('HIGHLIGHTLY_KEY','').strip();self.unmapped=set()
   self.path=Path(path or os.getenv('STATE_FILE','state.json'));self.lock=threading.RLock();self.key=os.getenv('API_FOOTBALL_KEY','');self.feed=os.getenv('AUTHORIZED_FEED_URL','');self.token=os.getenv('AUTHORIZED_FEED_TOKEN','');self.ingest_token=os.getenv('EDITORIAL_INGEST_TOKEN','');self.cap=min(90,max(1,int(os.getenv('DAILY_CAP','80'))));self.interval=max(1800,int(os.getenv('API_INTERVAL_SECONDS','1800')));self.open_leagues=[x for x in os.getenv('OPENFOOTBALL_LEAGUES','').split(',') if x in OPEN_SOURCES];self.state={'games':[],'squads':{},'conflicts':{},'quota_day':'','used':0,'remaining':None,'jobs':{},'errors':{}}
   if self.path.exists():self.state.update(json.loads(self.path.read_text()))
  def save(self):
@@ -144,6 +144,43 @@ class Engine:
     if g:out.append(g)
    except (ValueError,KeyError,TypeError):continue
   return out
+ def source_status(self):
+  with self.lock:
+   q=self.state.get('quota',{});j=self.state['jobs'];er=self.state['errors'];f=lambda k,names,on:{'enabled':on,'used_today':q.get(k,{}).get('used',0),'remaining':q.get(k,{}).get('remaining'),'last_success':int(max([j.get(n,{}).get('success',0) for n in names])),'error':next((er[n] for n in names if n in er),'')}
+   return {'football_data':f('fd',['fd'],bool(self.fd_key)),'highlightly':{**f('hl',['hl_hoje','hl_ontem','hl_amanha'],bool(self.hl_key)),'unmapped_leagues':sorted(self.unmapped)[:60]}}
+ def source(self,name,url,headers,cap):
+  """Consulta com cota diária por fonte. Também obedece ao saldo que a própria API informa."""
+  q=self.state.setdefault('quota',{}).setdefault(name,{});day=dt.datetime.now(UTC).date().isoformat()
+  if q.get('day')!=day:q.update(day=day,used=0,remaining=None)
+  if q['used']>=cap or (q['remaining'] is not None and q['remaining']<=5):return None
+  q['used']+=1;self.save()
+  try:data,h=fetch(url,headers)
+  except urllib.error.HTTPError as e:
+   if e.code==429:q['remaining']=0 if name=='hl' else q['remaining']
+   raise
+  left=h.get('x-ratelimit-requests-remaining') if name=='hl' else None
+  if left is not None and str(left).isdigit():q['remaining']=int(left)
+  return data
+ def football_data(self):
+  from providers import FD_URL,football_data,rows,adopt
+  data=self.source('fd',FD_URL+'?'+urllib.parse.urlencode({'dateFrom':date_brt(-3),'dateTo':date_brt(6)}),{'X-Auth-Token':self.fd_key},2000)
+  if data is None:return None
+  if not isinstance(data.get('matches'),list):raise ValueError('provider format')
+  # resultado já fechado por fonte editorial ou manual prevalece
+  closed={g['key'] for g in self.state['games'] if g['status'] in TERMINAL and not g['source'].startswith('football-data')}
+  return [g for x in rows(data['matches'],football_data,stamp()) if (g:=adopt(self.state['games'],x))['key'] not in closed]
+ def highlightly(self,offset):
+  from providers import HL_URL,highlightly,rows,adopt
+  out=[];unmapped=set()
+  for page in range(3):
+   data=self.source('hl',HL_URL+'?'+urllib.parse.urlencode({'date':date_brt(offset),'countryCode':'BR','timezone':'America/Sao_Paulo','limit':100,'offset':page*100}),{'x-rapidapi-key':self.hl_key},90)
+   if data is None:return out or None
+   if not isinstance(data.get('data'),list):raise ValueError('provider format')
+   out+=rows(data['data'],highlightly,stamp(),unmapped)
+   if (page+1)*100>=int((data.get('pagination') or {}).get('totalCount') or 0):break
+  self.unmapped|=unmapped
+  editorial={g['key'] for g in self.state['games'] if g['status'] in TERMINAL and (g['priority']==3 or g['source'].startswith('Editorial'))}
+  return [g for x in out if (g:=adopt(self.state['games'],x))['key'] not in editorial]
  def wp(self):
   data,_=fetch(WP);c=data['content'];return editorial_rows(c['rendered'] if isinstance(c,dict) else c)
  def hook(self,now=None):
@@ -161,6 +198,10 @@ class Engine:
   from push import dispatch_news
   posts,_=fetch(NEWS)
   if not isinstance(posts,list):raise ValueError('news format')
+  from providers import blog_results
+  with self.lock:
+   found=blog_results(posts,self.state['games'],stamp())
+   if found:self.state['games']=merge(self.state['games'],found);self.save()
   self.news_sent+=dispatch_news(self,posts);self.push_error=''
  def authorized(self):
   data,_=fetch(self.feed,{'Authorization':'Bearer '+self.token} if self.token else {});out=[]
@@ -178,8 +219,10 @@ class Engine:
  def merge_open(self,items):
   records={g['key']:g for g in self.state['games']}
   conflicts=self.state.setdefault('conflicts',{})
+  from providers import adopt
+  known=[x for x in self.state['games'] if x['priority']>0]
   for g in items:
-   old=records.get(g['key'])
+   g=adopt(known,g);old=records.get(g['key'])
    if old and old['priority']>0:
     if old['status']==g['status']=='finalizado' and (old['hs'],old['as'])!=(g['hs'],g['as']):
      conflicts[g['key']]={'competition':g['competition'],'date':g['date'],'home':g['home'],'away':g['away'],'editorial_score':[old['hs'],old['as']],'open_score':[g['hs'],g['as']],'observed_at':stamp()}
@@ -191,6 +234,13 @@ class Engine:
   with self.lock:
    self.job('editorial',300,self.wp)
    for league in self.open_leagues:self.job('open_'+league,21600,lambda league=league:self.openfootball(league))
+   if self.fd_key:
+    from providers import live_window,FD_COMP
+    self.job('fd',120 if live_window(self.state['games'],stamp(),lambda g:g['competition'] in FD_COMP.values()) else 1800,self.football_data)
+   if self.hl_key:
+    from providers import live_window,HL_COMP
+    self.job('hl_hoje',300 if live_window(self.state['games'],stamp(),lambda g:g['competition'] in HL_COMP.values()) else 10800,lambda:self.highlightly(0))
+    self.job('hl_ontem',43200,lambda:self.highlightly(-1));self.job('hl_amanha',43200,lambda:self.highlightly(1))
    if self.feed:self.job('complementar',120,self.authorized)
    if self.key and os.getenv('ENABLE_COMMERCIAL_API','0')=='1':
     self.job('api_hoje',self.interval,lambda:self.api(0));self.job('api_ontem',21600,lambda:self.api(-1));self.job('api_amanha',21600,lambda:self.api(1))
@@ -214,7 +264,7 @@ class Engine:
    games=[]
    for g in self.state['games']:
     x=dict(g);x['stale']=g['status']=='ao_vivo' and stamp()-g['observed_at']>(600 if g['priority']==3 else self.interval+300);games.append(x)
-   return {'version':'0.10.11','games':games,'generated_at':stamp(),'sources':{'api_configured':bool(self.key) and os.getenv('ENABLE_COMMERCIAL_API','0')=='1','complementary_configured':bool(self.feed),'openfootball_leagues':self.open_leagues,'conflicts_pending':len(self.state.get('conflicts',{})),'jobs':self.state['jobs'],'errors':self.state['errors']},'coverage':'partial','api_interval_seconds':self.interval}
+   return {'version':'0.10.12','games':games,'generated_at':stamp(),'sources':{'api_configured':bool(self.key) and os.getenv('ENABLE_COMMERCIAL_API','0')=='1','complementary_configured':bool(self.feed),'openfootball_leagues':self.open_leagues,'conflicts_pending':len(self.state.get('conflicts',{})),'jobs':self.state['jobs'],'errors':self.state['errors']},'coverage':'partial','api_interval_seconds':self.interval}
 
 def serve():
  e=Engine()
@@ -274,7 +324,7 @@ def serve():
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('club',[''])[0].strip()
     if not name or len(name)>120:data={'error':'invalid club name'};status=400
     else:
-     with e.lock:data={'version':'0.10.11','squad':roster(e.state['games'],name,e.state.get('squads',{}).get(key(name)) or bundled_squad(name))}
+     with e.lock:data={'version':'0.10.12','squad':roster(e.state['games'],name,e.state.get('squads',{}).get(key(name)) or bundled_squad(name))}
      status=200
    elif path=='/v1/clubs':
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('name',[''])[0].strip()
@@ -285,9 +335,9 @@ def serve():
      try:
       facts=json.loads(Path(__file__).with_name('club_info_108.json').read_text(encoding='utf-8'));club['institutional']=next((x for x in facts if key(x['club'])==key(name)),None)
      except (OSError,ValueError,KeyError,TypeError):pass
-     data={'version':'0.10.11','club':club};status=200
-   elif path=='/v1/competitions':data={'version':'0.10.11','coverage':'partial','competitions':summarize(e.snapshot()['games'])};status=200
-   elif path=='/health':data={'status':'ok','version':'0.10.11','push':{'enabled':os.getenv('ENABLE_FCM_PUSH')=='1','credential_file':os.path.isfile(os.getenv('GOOGLE_APPLICATION_CREDENTIALS','')),'news_sent':e.news_sent,'last_hook':int(e.hook_at),'last_error':e.push_error}};status=200
+     data={'version':'0.10.12','club':club};status=200
+   elif path=='/v1/competitions':data={'version':'0.10.12','coverage':'partial','competitions':summarize(e.snapshot()['games'])};status=200
+   elif path=='/health':data={'status':'ok','version':'0.10.12','push':{'enabled':os.getenv('ENABLE_FCM_PUSH')=='1','credential_file':os.path.isfile(os.getenv('GOOGLE_APPLICATION_CREDENTIALS','')),'news_sent':e.news_sent,'last_hook':int(e.hook_at),'last_error':e.push_error},'sources':e.source_status()};status=200
    else:data={'error':'not found'};status=404
    raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Access-Control-Allow-Origin','*');self.send_header('Cache-Control','public, max-age=20');self.send_body(raw)
  ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8080'))),Handler).serve_forever()
