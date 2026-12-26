@@ -2,7 +2,13 @@
 import hashlib,json,time,os
 from datetime import timedelta
 NEWS_WINDOW=3*3600
-LABEL={'gol':'GOL','gol_penalti':'Gol de pênalti','gol_contra':'Gol contra','amarelo':'Cartão amarelo','vermelho':'Cartão vermelho','inicio':'Início da partida','intervalo':'Intervalo','fim':'Fim de jogo','var':'Revisão do VAR','gol_anulado':'Gol anulado'}
+LABEL={'gol':'⚽','gol_penalti':'⚽','gol_contra':'⚽','amarelo':'🟨','vermelho':'🟥','inicio':'Início da partida','intervalo':'Intervalo','fim':'Fim de jogo','var':'Revisão do VAR','gol_anulado':'Gol anulado'}
+ICON=('⚽','🟨','🟥')
+NOTE={'gol_penalti':' (pênalti)','gol_contra':' (contra)'}
+def heading(typ,team,player):
+    """Gol e cartão: só o símbolo, o clube e o jogador, quando a fonte informa. O resto continua por extenso."""
+    who=' · '.join(x for x in (team,player) if x)+NOTE.get(typ,'');label=LABEL[typ]
+    return f'{label} {who.strip()}'.strip() if label in ICON else ' · '.join(x for x in (label,who) if x)
 def payload(g,e):
     typ='gol_anulado' if e.get('cancelled') else e['type']
     if typ not in LABEL:return None
@@ -12,8 +18,8 @@ def payload(g,e):
     if any(v is None for v in score):score=(g.get('hs'),g.get('as'))
     scoretext=f'{score[0]} × {score[1]}' if all(v is not None for v in score) else '×'
     team=g.get(e.get('side'),'')
-    title=' · '.join(x for x in (LABEL[typ],team,e.get('player',''),(e.get('minute','')+"′") if e.get('minute') else '') if x)
-    return dict(event_id=eid,match=g['key'],type=typ,title=title,body=f"{g['home']} {scoretext} {g['away']} · {g['competition']}",home=g['home'],away=g['away'],competition=g['competition'],timestamp=str(int(e['observed_at'])))
+    title=heading(typ,team,e.get('player') or '');minute=e.get('minute') or ''
+    return dict(event_id=eid,match=g['key'],type=typ,title=title,body=f"{g['home']} {scoretext} {g['away']}"+(f' · {minute}′' if minute else '')+('' if LABEL[typ] in ICON else f" · {g['competition']}"),home=g['home'],away=g['away'],competition=g['competition'],timestamp=str(int(e['observed_at'])))
 def news_payload(post,now):
     """Matéria publicada no WordPress. O aparelho filtra por clube favorito e descarta repetidas pelo event_id."""
     import html,re,datetime as dt
