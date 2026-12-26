@@ -1,4 +1,4 @@
-"""Arquivo da Bola Data Engine 0.10.22 — single process, Python 3.10+, stdlib."""
+"""Arquivo da Bola Data Engine 0.10.36 — single process, Python 3.10+, stdlib."""
 import gzip
 import os,json,time,threading,math,datetime as dt,unicodedata,re,urllib.request,urllib.parse,urllib.error,hmac
 from pathlib import Path
@@ -31,7 +31,7 @@ def event_list(items,source):
   if not math.isfinite(seen) or seen<=0 or seen>stamp()+60:continue
   minute=str(e.get('minute') or '')
   if not re.fullmatch(r'\d{1,3}(?:\+\d{1,2})?',minute):minute=''
-  out[e['id'][:100]]={'id':e['id'][:100],'type':e['type'],'side':e.get('side',''),'player':str(e.get('player') or '')[:150],'minute':minute,'detail':str(e.get('detail') or '')[:250],'source':str(e.get('source') or source)[:300],'observed_at':seen,'cancelled':e.get('cancelled') is True,'hs':integer(e.get('hs')),'as':integer(e.get('as'))}
+  out[e['id'][:100]]={'id':e['id'][:100],'type':e['type'],'side':e.get('side',''),'player':str(e.get('player') or '')[:150],'minute':minute,'detail':str(e.get('detail') or '')[:250],'source':str(e.get('source') or source)[:300],'observed_at':seen,'cancelled':e.get('cancelled') is True,'quiet':e.get('quiet') is True,'hs':integer(e.get('hs')),'as':integer(e.get('as'))}
  return list(out.values())
 def merge_events(old,new):
  result={e['id']:e for e in old}
@@ -86,6 +86,7 @@ def merge(old,new):
   if i is None:records.append(g);continue
   r=records[i]
   if r['status'] in TERMINAL and g['status'] not in TERMINAL and not (r['priority']==0 and g['priority']>0):continue
+  if r['status']=='ao_vivo' and g['status']=='previsto':continue # jogo começado não volta a "previsto"
   if g['priority']<r['priority'] and (g['status']=='previsto' or (g['status']!= 'finalizado' and r['status']=='ao_vivo')):continue
   if g['observed_at']<r.get('observed_at',0) and r['priority']>0:continue
   if g['priority']<r['priority'] and r['status'] in TERMINAL:continue
@@ -96,18 +97,27 @@ def merge(old,new):
 def bundled_squad(name):
  from clubs import key
  try:
-  rows=json.loads(Path(__file__).with_name('squads_seed_1019.json').read_text(encoding='utf-8'))
-  return next((g for g in rows if key(g['club'])==key(name)),None)
+  rows=json.loads(Path(__file__).with_name('squads_seed_1031.json').read_text(encoding='utf-8'))
+  found=next((g for g in rows if key(g['club'])==key(name)),None)
+  if found:return found
+  w=next((g for g in json.loads(Path(__file__).with_name('elencos_mundo.json').read_text(encoding='utf-8'))['clubs'] if key(g['c'])==key(name)),None)
+  if not w:return None
+  at=dt.datetime.fromisoformat(w['d']+'T00:00:00+00:00').timestamp()
+  return {'club':w['c'],'source':'Wikipédia/Wikidata','observed_at':at,'coverage':'partial','players':[{k:v for k,v in dict(id=f"w:{key(w['c'])}:{i}",name=p[0],number=p[1],position=p[2],nationality=p[3],birth_date=p[4],height_cm=p[5],birth_place=p[6],source='Wikipédia/Wikidata').items() if v not in (None,'',0)} for i,p in enumerate(w['p'])]}
  except (OSError,ValueError,KeyError,TypeError):return None
 
 def fetch(url,headers=None):
- with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArquivoDaBola-DataEngine/0.10.22',**(headers or {})}),timeout=15) as r:
+ with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'ArquivoDaBola-DataEngine/0.10.36',**(headers or {})}),timeout=15) as r:
   return json.loads(r.read(16_000_000)),r.headers
 class Engine:
  def __init__(self,path=None):
   self.news_sent=0;self.push_error='';self.hook_at=0;self.hook_checks=[];self.wake=threading.Event();self.fd_key=os.getenv('FOOTBALL_DATA_TOKEN','').strip();self.hl_key=os.getenv('HIGHLIGHTLY_KEY','').strip();self.unmapped=set();
   from hl_tables import HLTables
   self.hl_tables=HLTables(self)
+  from live_details import LiveDetails
+  self.details=LiveDetails(self)
+  from campeonatos_vivo import Campeonatos
+  self.championships=Campeonatos()
   from videos import Videos
   self.videos=Videos()
   from tables import Tables
@@ -129,7 +139,9 @@ class Engine:
    result=fn();
    if result is not None:
     if name.startswith('open_'):self.merge_open(result)
-    else:self.state['games']=merge(self.state['games'],result)
+    else:
+     from score_events import track
+     before={g['key']:dict(g) for g in self.state['games']};self.state['games']=merge(self.state['games'],result);track(self.state['games'],before,stamp())
     self.state['jobs'][name]['success']=stamp();self.state['errors'].pop(name,None)
   except Exception as e:self.state['errors'][name]=type(e).__name__ # no URL, keys, or response body in public status
   self.save()
@@ -275,15 +287,15 @@ class Engine:
    games=[]
    for g in self.state['games']:
     x=dict(g);x['stale']=g['status']=='ao_vivo' and stamp()-g['observed_at']>(600 if g['priority']==3 else self.interval+300);games.append(x)
-   return {'version':'0.10.22','games':games,'generated_at':stamp(),'sources':{'api_configured':bool(self.key) and os.getenv('ENABLE_COMMERCIAL_API','0')=='1','complementary_configured':bool(self.feed),'openfootball_leagues':self.open_leagues,'conflicts_pending':len(self.state.get('conflicts',{})),'jobs':self.state['jobs'],'errors':self.state['errors']},'coverage':'partial','api_interval_seconds':self.interval}
+   return {'version':'0.10.36','games':games,'generated_at':stamp(),'sources':{'api_configured':bool(self.key) and os.getenv('ENABLE_COMMERCIAL_API','0')=='1','complementary_configured':bool(self.feed),'openfootball_leagues':self.open_leagues,'conflicts_pending':len(self.state.get('conflicts',{})),'jobs':self.state['jobs'],'errors':self.state['errors']},'coverage':'partial','api_interval_seconds':self.interval}
 
 def serve():
- e=Engine()
+ e=Engine();e.championships.ligar()
  news_at=[0]
  def loop():
   while True:
    try:
-    e.tick()
+    e.tick();e.details.tick()
     if os.getenv("ENABLE_FCM_PUSH")=="1":
      from push import dispatch
      dispatch(e)
@@ -329,13 +341,16 @@ def serve():
   def do_GET(self):
    path=urllib.parse.urlsplit(self.path).path
    if path=='/v1/games':data=e.snapshot();status=200
+   elif path=='/v1/match':
+    q=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query);keys=[k[:300] for k in q.get('key',[])[:5]];e.details.want(keys,q.get('follow',['0'])[0]=='1')
+    data={'version':'0.10.36','games':[g for g in e.snapshot()['games'] if g['key'] in keys]};status=200
    elif path=='/v1/squads':
     from players import roster
     from clubs import key
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('club',[''])[0].strip()
     if not name or len(name)>120:data={'error':'invalid club name'};status=400
     else:
-     with e.lock:data={'version':'0.10.22','squad':roster(e.state['games'],name,e.state.get('squads',{}).get(key(name)) or bundled_squad(name))}
+     with e.lock:data={'version':'0.10.36','squad':roster(e.state['games'],name,e.state.get('squads',{}).get(key(name)) or bundled_squad(name))}
      status=200
    elif path=='/v1/clubs':
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('name',[''])[0].strip()
@@ -346,15 +361,18 @@ def serve():
      try:
       facts=json.loads(Path(__file__).with_name('club_info_1019.json').read_text(encoding='utf-8'));club['institutional']=next((x for x in facts if key(x['club'])==key(name)),None)
      except (OSError,ValueError,KeyError,TypeError):pass
-     data={'version':'0.10.22','club':club};status=200
+     data={'version':'0.10.36','club':club};status=200
    elif path=='/v1/competition':
     name=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('name',[''])[0].strip()
     from hl_tables import LEAGUES as HL_LEAGUES
     if not name or len(name)>120:data={'error':'invalid competition name'};status=400
-    else:data={'version':'0.10.22',**(e.hl_tables.get(name) if name in HL_LEAGUES else e.tables.get(name))};status=200
-   elif path=='/v1/videos':data={'version':'0.10.22',**e.videos.get(stamp())};status=200
-   elif path=='/v1/competitions':data={'version':'0.10.22','coverage':'partial','competitions':summarize(e.snapshot()['games'])};status=200
-   elif path=='/health':data={'status':'ok','version':'0.10.22','push':{'enabled':os.getenv('ENABLE_FCM_PUSH')=='1','credential_file':os.path.isfile(os.getenv('GOOGLE_APPLICATION_CREDENTIALS','')),'news_sent':e.news_sent,'last_hook':int(e.hook_at),'last_error':e.push_error},'sources':e.source_status(),'tables':e.tables.status(),'hl_tables':e.hl_tables.status()};status=200
+    else:data={'version':'0.10.36',**(e.hl_tables.get(name) if name in HL_LEAGUES else e.tables.get(name))};status=200
+   elif path=='/v1/championships':
+    q=urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('since',['0'])[0];raw=e.championships.resposta(int(q) if re.fullmatch(r'\d{1,11}',q) else 0)
+    self.send_response(200);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Access-Control-Allow-Origin','*');self.send_header('Cache-Control','public, max-age=300');self.send_body(raw);return
+   elif path=='/v1/videos':data={'version':'0.10.36',**e.videos.get(stamp())};status=200
+   elif path=='/v1/competitions':data={'version':'0.10.36','coverage':'partial','competitions':summarize(e.snapshot()['games'])};status=200
+   elif path=='/health':data={'status':'ok','version':'0.10.36','push':{'enabled':os.getenv('ENABLE_FCM_PUSH')=='1','credential_file':os.path.isfile(os.getenv('GOOGLE_APPLICATION_CREDENTIALS','')),'news_sent':e.news_sent,'last_hook':int(e.hook_at),'last_error':e.push_error},'sources':e.source_status(),'tables':e.tables.status(),'hl_tables':e.hl_tables.status(),'championships':e.championships.status(),'details':e.details.status()};status=200
    else:data={'error':'not found'};status=404
    raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Access-Control-Allow-Origin','*');self.send_header('Cache-Control','public, max-age=20');self.send_body(raw)
  ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8080'))),Handler).serve_forever()

@@ -48,6 +48,7 @@ def dispatch(engine,send=deliver,now=None):
         candidates=[]
         for g in engine.state['games']:
             for e in g.get('events',[]):
+                if e.get('quiet'):continue
                 p=payload(g,e)
                 if p and 0<=now-e['observed_at']<=300 and p['event_id'] not in state:candidates.append(p)
         if not engine.state.get('push_initialized'):

@@ -51,6 +51,7 @@ def football_data(x,seen):
   if type(a.get('home')) is int and type(a.get('away')) is int:
    ft={k:a[k]+(b.get(k) or 0) for k in ('home','away')}
    if type(c.get('home')) is int and type(c.get('away')) is int:rd=' · '.join(v for v in (rd,f"Pênaltis: {c['home']} x {c['away']}") if v)
+ if x['status']=='PAUSED':rd=' · '.join(v for v in (rd,'Intervalo') if v)
  return clean({'date':w.date().isoformat(),'time':'' if x['status']=='SCHEDULED' else w.strftime('%H:%M'),'home':club(x['homeTeam'].get('name')),'away':club(x['awayTeam'].get('name')),'competition':comp,'status':status,'hs':ft.get('home') if on else None,'as':ft.get('away') if on else None,'note':rd,'source':'football-data.org','provider_id':'fd:'+str(x['id']),'priority':1,'observed_at':seen})
 def highlightly(x,seen,unmapped=None):
  from server import clean
@@ -62,7 +63,7 @@ def highlightly(x,seen,unmapped=None):
  st=x.get('state') or {};status=HL_STATUS.get(str(st.get('description') or '').strip().lower())
  if not status:return None
  w=when_brt(x['date']);m=re.fullmatch(r'\s*(\d{1,2})\s*-\s*(\d{1,2})\s*',str((st.get('score') or {}).get('current') or ''));on=status in ('ao_vivo','finalizado')
- clock=st.get('clock');note=' · '.join(v for v in (str(x.get('round') or '').replace('Regular Season - ','Rodada '),f"{clock}'" if status=='ao_vivo' and type(clock) is int else '') if v)
+ clock=st.get('clock');note=' · '.join(v for v in (str(x.get('round') or '').replace('Regular Season - ','Rodada '),'Intervalo' if str(st.get('description')).strip().lower()=='half time' else f"{clock}'" if status=='ao_vivo' and type(clock) is int else '') if v)
  return clean({'date':w.date().isoformat(),'time':'' if str(st.get('description')).lower()=='to be announced' else w.strftime('%H:%M'),'home':club((x.get('homeTeam') or {}).get('name'),True),'away':club((x.get('awayTeam') or {}).get('name'),True),'competition':comp,'status':status,'hs':int(m[1]) if m and on else None,'as':int(m[2]) if m and on else None,'note':note,'source':'Highlightly','provider_id':'hl:'+str(x['id']),'priority':2,'observed_at':seen})
 def rows(items,fn,*a):
  out=[]
