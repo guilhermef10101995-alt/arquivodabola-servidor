@@ -24,8 +24,9 @@ def events(x,now,score=None):
   if not isinstance(e,dict):continue
   raw=str(e.get('type') or '').strip().lower();typ=EVENT.get(raw);side=side_of(e.get('team'),x)
   if not typ or not side:continue
-  who=str(e.get('player') or '').strip();base=f"hl:{typ}:{side}:{e.get('playerId') or who}";seen[base]=seen.get(base,0)+1
-  detail=DETAIL.get(raw) or ('Troca com '+str(e['substituted']) if typ=='substituicao' and e.get('substituted') else 'Assistência: '+str(e['assist']) if typ=='gol' and e.get('assist') else '')
+  # na substituição, "player" é quem sai e "substituted" é quem entra (conferido em jogo real, 26/12/2026)
+  who=str((e.get('substituted') if typ=='substituicao' else None) or e.get('player') or '').strip();base=f"hl:{typ}:{side}:{e.get('playerId') or who}";seen[base]=seen.get(base,0)+1
+  detail=DETAIL.get(raw) or ('Saiu: '+str(e['player']) if typ=='substituicao' and e.get('substituted') and e.get('player') else 'Assistência: '+str(e['assist']) if typ=='gol' and e.get('assist') else '')
   out.append({'id':f'{base}:{seen[base]}','type':typ,'side':side,'player':who,'minute':str(e.get('time') or '').strip().rstrip("'"),'detail':detail,'observed_at':now,'source':'Highlightly'})
  if score:
   def tally(es):return tuple(sum(e['type'] in GOALS and e['side']==s for e in es) for s in ('home','away'))
@@ -53,6 +54,7 @@ def statistics(x,now,unknown=None):
    if k in ('possession','pass_accuracy') and 0<v<=1:v=round(v*100)
    elif k!='xg' and float(v).is_integer():v=int(v)
    values.setdefault(k,{})[side]=v
+  if side not in values.get('shots',{}) and all(type(got.get(k)) in (int,float) for k in ('shots on target','shots off target','blocked shots')):values.setdefault('shots',{})[side]=int(got['shots on target']+got['shots off target']+got['blocked shots'])
   if side not in values.get('pass_accuracy',{}) and got.get('total passes') and 'successful passes' in got:values.setdefault('pass_accuracy',{})[side]=round(100*got['successful passes']/got['total passes'])
  return {'values':values,'source':'Highlightly','observed_at':now} if values else None
 def lineups(d,now):
@@ -64,7 +66,7 @@ def lineups(d,now):
   f=str(t.get('formation') or '');out[side]={'starters':[man(p) for p in flat],'bench':[man(p) for p in t.get('substitutes') or [] if isinstance(p,dict)],'formation':f if re.fullmatch(r'\d(-\d){1,5}',f) else '','confirmed':True,'source':'Highlightly','observed_at':now}
  return out
 class LiveDetails:
- def __init__(self,e):self.e=e;self.watch={};self.ids={};self.look={};self.at={};self.lineup_at={};self.final=set();self.unknown=set();self.error='';self.got={}
+ def __init__(self,e):self.e=e;self.watch={};self.ids={};self.look={};self.at={};self.lineup_at={};self.final=set();self.unknown=set();self.error='';self.got={};self.seen_lineup=''
  def game(self,key):return next((g for g in self.e.state['games'] if g['key']==key),None)
  def want(self,keys,follow=False,now=None):
   from server import stamp
@@ -125,9 +127,11 @@ class LiveDetails:
     try:
      mid=self.find(g,now)
      if not mid:continue
-     if 'lineups' not in g and now-self.lineup_at.get(key,0)>=900 and began<7200:
+     if 'lineups' not in g and now-self.lineup_at.get(key,0)>=900 and began<4*3600:
       self.lineup_at[key]=now;d=self.call('/lineups/'+mid);calls+=1
+      if isinstance(d,list) and d:d=d[0]
       l=lineups(d,now) if isinstance(d,dict) else {}
+      self.seen_lineup=f"{type(d).__name__} "+'/'.join(str(sum(len(x) if isinstance(x,list) else 1 for x in ((d.get(k) or {}).get('initialLineup') or []))) for k in ('homeTeam','awayTeam')) if isinstance(d,dict) else type(d).__name__
       if l:self.apply(key,{'lineups':l},now)
      if began>=0 and now-self.at.get(key,0)>=gap:
       self.at[key]=now;d=self.call('/matches/'+mid);calls+=1;x=d[0] if isinstance(d,list) and d else d
@@ -165,7 +169,7 @@ class LiveDetails:
   s=statistics(x,now,self.unknown)
   if s:self.apply(key,{'statistics':s},now)
   track(self.e.state['games'],before,now)
- def status(self):return {'watching':len(self.watch),'matched':len(self.ids),'events':sum(self.got.values()),'unknown_stats':sorted(self.unknown)[:40],'last':int(max(self.at.values(),default=0)),'error':self.error}
+ def status(self):return {'watching':len(self.watch),'matched':len(self.ids),'events':sum(self.got.values()),'unknown_stats':sorted(self.unknown)[:40],'lineup_shape':self.seen_lineup,'last':int(max(self.at.values(),default=0)),'error':self.error}
 def order(e):
  m=re.match(r'(\d+)(?:\+(\d+))?',e.get('minute') or '')
  return (-1,0) if e['type']=='inicio' else (45,99) if e['type']=='intervalo' else (int(m[1]),int(m[2] or 0)) if m else (200,0)
